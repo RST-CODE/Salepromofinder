@@ -1185,10 +1185,23 @@ body.printing #printArea{
 .dr-warn{ font-size:11px; color:#B8860B; margin-bottom:4px; }
 .dr-h{ font-size:13px; font-weight:700; margin:14px 0 6px; }
 .dr-hint{ font-size:11px; font-weight:500; color:var(--ink-soft); }
-.dr-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-.dr-tile{ background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; }
-.dr-num{ font-size:24px; font-weight:800; line-height:1.15; color:var(--ink); }
-.dr-label{ font-size:11px; color:var(--ink-soft); }
+.dr-grid{ display:grid; grid-template-columns:1.4fr repeat(4,1fr); gap:8px; }
+.dr-tile{ display:flex; flex-direction:column; justify-content:flex-start; font-family:'Kanit',sans-serif; text-align:left; background:var(--card); border:1.5px solid var(--line); border-left-width:5px; border-radius:12px; padding:9px 12px; cursor:pointer; color:var(--ink); }
+.dr-tile:hover:not(:disabled), .dr-tile.on{ box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.dr-tile:disabled{ cursor:default; }
+.dr-tile.zero .dr-num{ color:#bbb; }
+.dr-tile.new{ border-left-color:#2f6fb3; } .dr-tile.new .dr-num{ color:#2f6fb3; }
+.dr-tile.done{ border-left-color:#1e7e34; } .dr-tile.done .dr-num{ color:#1e7e34; }
+.dr-tile.wait{ border-left-color:#d68910; } .dr-tile.wait .dr-num{ color:#b9770e; }
+.dr-tile.reject{ border-left-color:#c0392b; } .dr-tile.reject .dr-num{ color:#c0392b; }
+.dr-grid-today{ grid-template-columns:1.4fr 1fr 2fr; }
+.dr-tile.fin{ border-left-color:#8e44ad; } .dr-tile.fin .dr-num{ color:#8e44ad; }
+.dr-tile.cancel{ border-left-color:#7f8c8d; } .dr-tile.cancel .dr-num{ color:#5d6d6e; }
+.dr-num{ font-size:28px; font-weight:800; line-height:1.1; }
+.dr-unit{ font-size:12px; font-weight:600; color:var(--ink-soft); margin-left:4px; }
+.dr-label{ font-size:12.5px; font-weight:700; color:var(--ink); }
+.dr-veh{ margin-top:5px; border-top:1px dashed var(--line); padding-top:4px; display:grid; grid-template-columns:1fr 1fr; gap:1px 12px; font-size:12px; }
+.dr-veh div{ display:flex; justify-content:space-between; } .dr-veh span{ color:var(--ink-soft); } .dr-veh b{ font-size:13px; }
 .dr-pipes{ display:flex; flex-wrap:wrap; gap:6px; }
 .dr-pipe{ display:inline-flex; align-items:center; gap:6px; font-family:'Kanit',sans-serif; font-size:13px; padding:4px 10px 4px 4px; border-radius:20px; border:1.5px solid var(--line); background:#fff; cursor:pointer; }
 .dr-pipe:hover{ border-color:var(--accent); }
@@ -1247,6 +1260,8 @@ body.printing #printArea{
 @media (max-width:600px){
   .dr-break{ grid-template-columns:1fr; }
   .dr-grid{ grid-template-columns:repeat(2,1fr); }
+  .dr-tile.new{ grid-column:1 / -1; }
+  .dr-grid-today{ grid-template-columns:1fr; }
   .dr-print{ margin-left:0; width:100%; }
   .dr-note{ display:none; } .dr-table th:last-child{ display:none; }
   .dr-mnote{ display:-webkit-box !important; }
@@ -7051,10 +7066,51 @@ async function ghuDownloadCurrent(){
 // เหลือ: ผลงานวันนี้ · ยอดสะสมเดือนนี้ · ไปป์ไลน์ (จำนวนเคส) · เคสต้องตามด่วน · นัดพรุ่งนี้ · รายการที่ทำวันนี้ · สรุปรายพนักงาน (ผู้จัดการ)
 // คำนวณจาก _allHistoryRecords ในเครื่องล้วนๆ ไม่ยิง request เพิ่ม
 // หมายเหตุ: ระบบไม่ได้เก็บ "วันที่เปลี่ยนสถานะ" แยกไว้ — "ปิดได้/เสีย วันนี้" จึงนับจากเคสที่สถานะปัจจุบันเป็นปิดแล้ว และอัปเดตล่าสุด (lastNoteAt) ตรงกับวันที่รายงาน
-let _drState = { date:'', person:null, note:'', monthStatus:'' };
+let _drState = { date:'', person:null, note:'', pick:'' };
 // (6/11/2569) สถานะที่นับเป็น ปิดได้ / เสีย — ใช้แตกตัวเลขรายเงื่อนไขให้เห็นชัดว่าแต่ละก้อนมาจากสถานะอะไร
 const DR_WON_STATUSES  = ['อนุมัติแล้ว','ส่งมอบแล้ว/ปิดเคส'];
 const DR_LOST_STATUSES = ['ไม่อนุมัติ','ยกเลิกเคส'];
+// (17/12/2569) หน้ารายงานใหม่: แยกสถานะปิดเป็น 4 ช่องตรงๆ (ส่งแล้ว / รอส่ง / ไม่อนุมัติ / ยกเลิก) ไม่รวมเป็น "ปิดได้/เสีย" แล้ว
+const DR_CLOSE_TILES = [
+  { st:'ส่งมอบแล้ว/ปิดเคส', label:'✅ ส่งแล้ว',    cls:'done'   },
+  { st:'อนุมัติแล้ว',        label:'⏳ รอส่ง',      cls:'wait'   },
+  { st:'ไม่อนุมัติ',         label:'❌ ไม่อนุมัติ', cls:'reject' },
+  { st:'ยกเลิกเคส',          label:'🚫 ยกเลิก',     cls:'cancel' },
+];
+// (17/12/2569) แยกเคสใหม่ตามประเภทรถ — ดูจาก brand/model/seg ที่บันทึกไว้ในเคส
+const DR_VEH_TYPES = [['new','รถมือ 1'],['used','รถมือ 2'],['combine','รถเกี่ยว'],['excavator','รถขุด'],['drone','โดรน']];
+function drVehType(r){
+  const b = String(r.brand||'').trim().toLowerCase(), m = String(r.model||''), sg = String(r.seg||'');
+  if(r.saleType === 'used' || sg === 'รถมือสอง' || /มือสอง/.test(m)) return 'used';
+  if(/^P(60|100)\b/i.test(m) || /โดรน|drone/i.test(b)) return 'drone'; // โดรนเคยถูกบันทึก brand เป็น "รถขุด" → เช็คจากชื่อรุ่นก่อน
+  if(b === 'รถเกี่ยว' || b === 'combine') return 'combine';
+  if(b === 'รถขุด' || b === 'excavator') return 'excavator';
+  return 'new';
+}
+function drVehBreak(list){
+  const n = {}; list.forEach(r => { const t = drVehType(r); n[t] = (n[t]||0) + 1; });
+  return DR_VEH_TYPES.filter(([k]) => n[k]).map(([k,l]) => [l, n[k]]);
+}
+// (17/12/2569) "ไฟแนนซ์คีย์/แก้ไขวันนี้" — ข้อมูลสรุปไม่มีว่าใครแก้ จึงดูจาก Timeline ฉบับเต็ม (_drFullCache ที่ drSyncNotes โหลดมา)
+// นับเคสที่มีรายการใน Timeline วันนั้นโดยบทบาทไฟแนนซ์ (admin/manager — ตาม isFinanceUser)
+const DR_FIN_ROLES = ['admin','manager','finance','supervisor','staff'];
+function drTsKey(ts){
+  if(!ts) return '';
+  const m = String(ts).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); // รูปแบบ th-TH เช่น 17/12/2569 18:24:05
+  if(m){ let y = +m[3]; if(y > 2400) y -= 543; return y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'); }
+  return drDayKey(ts);
+}
+function drFinTouched(records, dateKey){
+  const cands = records.filter(r => drDayKey(r.lastNoteAt) === dateKey);
+  const list = [], pending = [];
+  cands.forEach(r => {
+    const full = _drFullCache[r.id];
+    if(!full){ pending.push(r); return; }
+    const hit = (full.updates||[]).some(u => u && DR_FIN_ROLES.includes(String(u.byRole||'').toLowerCase()) && drTsKey(u.ts) === dateKey);
+    if(hit) list.push(r);
+  });
+  return { list, pending, cands };
+}
 function drCountBy(list, status){ return list.filter(r => (r.caseStatus||'รอดำเนินการ') === status).length; }
 function drBreakText(list, statuses){ return statuses.map(s => s.replace('/ปิดเคส','') + ' ' + drCountBy(list, s)).join(' · '); }
 function drDayKey(v){
@@ -7118,8 +7174,28 @@ function renderDashboard(){
   const isMgr = isManagerUser();
   const esc = escapeHtml;
 
-  const tile = (num, label, color, onclick, sub) => `<div class="dr-tile"${onclick?` onclick="${onclick}" style="cursor:pointer"`:''}>
-      <div class="dr-num"${color?` style="color:${color}"`:''}>${num}</div><div class="dr-label">${label}</div>${sub?`<div class="dr-tsub">${sub}</div>`:''}</div>`;
+  // (17/12/2569) การ์ดตัวเลข: ชื่อด้านบน · ตัวเลขใหญ่ + หน่วย · กดเพื่อกาง/ซ่อนรายชื่อเคสใต้แถว
+  const tile = (key, num, label, unit, cls, extra) => {
+    const on = _drState.pick === key;
+    return `<button type="button" id="drTile_${key.replace(/[^a-z0-9]/gi,'_')}" class="dr-tile ${cls||''}${on?' on':''}${num?'':' zero'}" ${num?`onclick="_drState.pick=_drState.pick==='${key}'?'':'${key}';renderDashboard()"`:'disabled'}>
+      <div class="dr-label">${label}</div><div class="dr-num">${num}<span class="dr-unit">${unit}</span></div>${extra||''}</button>`;
+  };
+  const vehList = list => { const v = drVehBreak(list); return v.length ? `<div class="dr-veh">${v.map(([l,n]) => `<div><span>${l}</span><b>${n}</b></div>`).join('')}</div>` : ''; };
+  const tileRow = (scope, newList, closeList) => `<div class="dr-grid">
+      ${tile(scope+':new', newList.length, '🆕 เคสใหม่', 'เคส', 'new', vehList(newList))}
+      ${DR_CLOSE_TILES.map(t => tile(scope+':'+t.st, drCountBy(closeList, t.st), t.label, 'คัน', t.cls)).join('')}
+    </div>`;
+  const fin = drFinTouched(records, _drState.date);
+  const finExtra = () => fin.pending.length ? `<div class="dr-tsub" id="drFinPending">กำลังโหลดข้อมูลอีก ${fin.pending.length} เคส…</div>` : '';
+  const pickList = (scope, newList, closeList) => {
+    const pk = _drState.pick || '';
+    if(!pk.startsWith(scope+':')) return '';
+    const st = pk.slice(scope.length+1);
+    const list = st === 'new' ? newList : st === 'fin' ? fin.list : closeList.filter(r => (r.caseStatus||'รอดำเนินการ') === st);
+    if(!list.length) return '';
+    const name = st === 'new' ? 'เคสใหม่' : st === 'fin' ? 'ไฟแนนซ์คีย์/แก้ไข' : (DR_CLOSE_TILES.find(t => t.st === st)||{}).label || st;
+    return `<div class="dr-blist"><div class="dr-hint" style="margin:6px 0 4px">${name} · ${list.length} รายการ</div>${caseTable(list, 'month', 'วันที่')}</div>`;
+  };
 
   const pipeChips = CASE_STATUSES.filter(s => statusSlug(s)==='wait').map(s => {
     const n = records.filter(r => (CASE_STATUSES.includes(r.caseStatus)?r.caseStatus:'รอดำเนินการ') === s).length;
@@ -7149,32 +7225,12 @@ function renderDashboard(){
   let staffHtml = '';
   if(isMgr && !_drState.person && people.length){
     staffHtml = `<div class="dr-h">👥 สรุปรายพนักงาน</div><div class="dr-tablewrap"><table class="dr-table dr-staff">
-      <thead><tr><th>พนักงาน</th><th>ใหม่วันนี้</th><th>อัปเดตวันนี้</th><th>ปิดได้เดือนนี้</th><th>เคสเปิด</th><th>ต้องตามด่วน</th></tr></thead><tbody>` +
+      <thead><tr><th>พนักงาน</th><th>ใหม่วันนี้</th><th>อัปเดตวันนี้</th><th>ส่งแล้ว (เดือนนี้)</th><th>รอส่ง (เดือนนี้)</th><th>เคสเปิด</th><th>ต้องตามด่วน</th></tr></thead><tbody>` +
       people.map(p => {
         const pc = drCompute(_allHistoryRecords.filter(r => (r.branch||'').trim()===p), _drState.date);
-        return `<tr onclick="_drState.person='${esc(p)}';renderDashboard()"><td><b>${esc(p)}</b></td><td>${pc.newToday.length}</td><td>${pc.updatedToday.length}</td><td>${pc.wonMonth.length}</td><td>${pc.open.length}</td><td${pc.urgent.length?' style="color:#c0392b;font-weight:700"':''}>${pc.urgent.length}</td></tr>`;
+        return `<tr onclick="_drState.person='${esc(p)}';renderDashboard()"><td><b>${esc(p)}</b></td><td>${pc.newToday.length}</td><td>${pc.updatedToday.length}</td><td>${drCountBy(pc.wonMonth,'ส่งมอบแล้ว/ปิดเคส')}</td><td>${drCountBy(pc.wonMonth,'อนุมัติแล้ว')}</td><td>${pc.open.length}</td><td${pc.urgent.length?' style="color:#c0392b;font-weight:700"':''}>${pc.urgent.length}</td></tr>`;
       }).join('') + `</tbody></table></div>`;
   }
-
-  // (6/11/2569) แตกยอดปิดได้/เสียของเดือนเป็นรายสถานะ (คัน) — กดแต่ละแถวเพื่อดูรายชื่อเคสในเงื่อนไขนั้น
-  const mRow = (st, list, cls) => {
-    const n = drCountBy(list, st);
-    const on = _drState.monthStatus === st;
-    return `<button type="button" class="dr-brow${on?' on':''}" ${n?`onclick="_drState.monthStatus=_drState.monthStatus==='${st}'?'':'${st}';renderDashboard()"`:'disabled'}>
-      <span class="case-status-badge status-${cls}">${esc(st)}</span><b>${n}</b><span class="dr-bunit">คัน</span>${n?`<span class="dr-bmore">${on?'▾ ซ่อน':'▸ ดูรายชื่อ'}</span>`:''}</button>`;
-  };
-  const mList = st => {
-    if(!st) return '';
-    const src = DR_WON_STATUSES.includes(st) ? c.wonMonth : c.lostMonth;
-    const list = src.filter(r => (r.caseStatus||'รอดำเนินการ') === st);
-    return `<div class="dr-blist"><div class="dr-hint" style="margin:6px 0 4px">เคสสถานะ "${esc(st)}" ในเดือนนี้ ${list.length} คัน</div>${caseTable(list, 'month', 'วันที่ปิด')}</div>`;
-  };
-  const monthBreakHtml = `<div class="dr-break">
-      <div class="dr-bgrp good"><div class="dr-bh">✅ ปิดได้ ${c.wonMonth.length} คัน</div>${DR_WON_STATUSES.map(s=>mRow(s, c.wonMonth, 'good')).join('')}</div>
-      <div class="dr-bgrp bad"><div class="dr-bh">❌ เสีย ${c.lostMonth.length} คัน</div>${DR_LOST_STATUSES.map(s=>mRow(s, c.lostMonth, 'bad')).join('')}</div>
-    </div>
-    ${[...DR_WON_STATUSES, ...DR_LOST_STATUSES].includes(_drState.monthStatus) ? mList(_drState.monthStatus) : ''}
-    <div class="dr-hint" style="margin-top:4px">นับจากเคสที่สถานะปัจจุบันเป็นเงื่อนไขนั้น และอัปเดตล่าสุดอยู่ในเดือนนี้</div>`;
 
   box.innerHTML = `
     <div class="dr-controls">
@@ -7186,22 +7242,16 @@ function renderDashboard(){
     </div>
     ${_historyLoadedFull ? '' : `<div class="dr-warn">ข้อมูลยังโหลดไม่ครบ ตัวเลขอาจไม่ครบทุกเคส</div>`}
 
-    <div class="dr-h">📅 ผลงานวันที่ ${drThaiDate(_drState.date)}</div>
-    <div class="dr-grid">
-      ${tile(c.newToday.length, 'เคสใหม่')}
-      ${tile(c.updatedToday.length, 'ติดตาม/อัปเดตเคสเดิม')}
-      ${tile(c.wonToday.length, '✅ ปิดได้ (คัน)', '#1e7e34', '', drBreakText(c.wonToday, DR_WON_STATUSES))}
-      ${tile(c.lostToday.length, '❌ เสีย (คัน)', c.lostToday.length?'#c0392b':'', '', drBreakText(c.lostToday, DR_LOST_STATUSES))}
+    <div class="dr-h">📅 วันที่ ${drThaiDate(_drState.date)}</div>
+    <div class="dr-grid dr-grid-today">
+      ${tile('d:new', c.newToday.length, '🆕 เคสใหม่', 'เคส', 'new', vehList(c.newToday))}
+      ${tile('d:fin', fin.list.length, '🧾 ไฟแนนซ์คีย์/แก้ไขข้อมูล', 'เคส', 'fin', finExtra())}
     </div>
+    ${pickList('d', c.newToday, [])}
 
-    <div class="dr-h">📈 ยอดสะสมเดือนนี้ (ถึง ${drThaiDate(_drState.date)})</div>
-    <div class="dr-grid">
-      ${tile(c.newMonth.length, 'เคสใหม่')}
-      ${tile(c.wonMonth.length, '✅ ปิดได้ (คัน)', '#1e7e34', '', drBreakText(c.wonMonth, DR_WON_STATUSES))}
-      ${tile(c.lostMonth.length, '❌ เสีย (คัน)', c.lostMonth.length?'#c0392b':'', '', drBreakText(c.lostMonth, DR_LOST_STATUSES))}
-      ${tile(c.winRateMonth===null?'—':c.winRateMonth+'%', 'อัตราปิดได้', '', '', 'ปิดได้ ÷ (ปิดได้ + เสีย)')}
-    </div>
-    ${monthBreakHtml}
+    <div class="dr-h">📈 สะสมเดือนนี้ <span class="dr-hint">(ถึง ${drThaiDate(_drState.date)})</span></div>
+    ${tileRow('m', c.newMonth, [...c.wonMonth, ...c.lostMonth])}
+    ${pickList('m', c.newMonth, [...c.wonMonth, ...c.lostMonth])}
 
     <div class="dr-h">🔄 เคสที่ยังเปิดอยู่ ${c.open.length} เคส <span class="dr-hint">(กดเพื่อดูรายการ)</span></div>
     <div class="dr-pipes">${pipeChips}</div>
@@ -7220,7 +7270,7 @@ function renderDashboard(){
     <div class="dr-h">✍️ สรุป / ปัญหา / แผนพรุ่งนี้ <span class="dr-hint">(พิมพ์ออกไปพร้อมรายงาน)</span></div>
     <textarea id="drNote" class="dr-notebox" rows="3" placeholder="เช่น ลูกค้านัดดูรถพรุ่งนี้ 2 ราย, รอเอกสารจากไฟแนนซ์..." oninput="_drState.note=this.value">${esc(_drState.note)}</textarea>
   `;
-  drSyncNotes([...c.urgent, ...c.tomorrowList, ...c.touchedToday]);
+  drSyncNotes([...fin.pending, ...c.urgent, ...c.tomorrowList, ...c.touchedToday]);
 }
 
 // กดแถวในตารางรายงาน → กาง/พับรายละเอียดใต้แถวนั้น (ยังไม่ออกจากหน้ารายงาน)
@@ -7261,11 +7311,25 @@ function drSyncNotes(list){
           _drFullCache[r.id] = full;
           drApplyFreshNote(r.id, full.updates);
         }
+        drRefreshFinTile();
         next();
       });
     }
   };
   next();
+}
+// (17/12/2569) อัปเดตตัวเลขช่อง "ไฟแนนซ์คีย์/แก้ไข" ทันทีที่โหลด Timeline เสร็จทีละเคส (ไม่ render ทั้งหน้าใหม่ แถวที่กางไว้จะได้ไม่พับ)
+function drRefreshFinTile(){
+  const el = document.getElementById('drTile_d_fin');
+  if(!el) return;
+  const fin = drFinTouched(drFilteredRecords(), _drState.date);
+  const n = fin.list.length;
+  el.querySelector('.dr-num').firstChild.nodeValue = n;
+  el.classList.toggle('zero', !n);
+  el.disabled = !n;
+  el.setAttribute('onclick', n ? "_drState.pick=_drState.pick==='d:fin'?'':'d:fin';renderDashboard()" : '');
+  const pend = document.getElementById('drFinPending');
+  if(pend){ if(fin.pending.length) pend.textContent = 'กำลังโหลดข้อมูลอีก ' + fin.pending.length + ' เคส…'; else pend.remove(); }
 }
 function drToggleRow(tr, id){
   const next = tr.nextElementSibling;
@@ -7460,8 +7524,11 @@ function printDailyReport(){
 
   // (12/11/2569) ใบพิมพ์เอาแค่ถึงตาราง "เคสต้องตามด่วน" — ตัดสรุปรายพนักงาน / นัดพรุ่งนี้ / เคสที่ทำวันนี้ ออก (บนจอยังดูได้เหมือนเดิม)
   const note = (document.getElementById('drNote')?.value || _drState.note || '').trim();
-  const brk = (list, sts) => sts.map(st => [st.replace('/ปิดเคส',''), drCountBy(list, st)]).filter(x => x[1]).map(x => x[0]+' '+x[1]).join(' · '); // ตัดเงื่อนไขที่เป็น 0
-  const bl = (label, list, sts) => { const t = brk(list, sts); return label + (t ? '<br>' + t : ''); };
+  const finT = drFinTouched(records, _drState.date);
+  // (17/12/2569) แยกรุ่นรถในช่องส่งแล้ว / ไม่อนุมัติ ของใบพิมพ์ — เรียงจากรุ่นที่มากสุด
+  const mb = list => { const n={}; list.forEach(r=>{ const m=String(r.model||'-').trim(); n[m]=(n[m]||0)+1; });
+    return Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([m,k])=>`<div class="ml"><span>${esc(m)}</span><b>${k}</b></div>`).join(''); };
+  const vb = list => drVehBreak(list).map(([l,n]) => l+' '+n).join(' · '); // (17/12/2569) แยกประเภทรถของเคสใหม่
   const html = `<div><style>
     .drp{ font-family:'Sarabun','Kanit',sans-serif; font-size:10pt; color:#000; line-height:1.35; }
     .drp .top{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #000; padding-bottom:4px; margin-bottom:8px; }
@@ -7472,6 +7539,8 @@ function printDailyReport(){
     .drp .box{ border:1px solid #000; text-align:center; padding:4px 2px; }
     .drp .box .n{ font-size:16pt; font-weight:bold; line-height:1.1; }
     .drp .box .l{ font-size:9pt; }
+    .drp .box .l .ml{ display:flex; justify-content:space-between; gap:4px; text-align:left; font-size:8.5pt; border-top:1px dotted #999; padding:0 3px; }
+    .drp .sum td.hd{ text-align:center; font-weight:bold; font-size:9.5pt; background:#e6e6e6; border:1px solid #000; padding:2px; }
     .drp .pipe{ font-size:9.5pt; margin:4px 0 2px; }
     .drp .pp{ display:inline-block; border:1px solid #888; border-radius:10px; padding:0 7px; margin:2px 3px 2px 0; }
     .drp .sec{ padding-top:5px; }
@@ -7499,8 +7568,9 @@ function printDailyReport(){
       <div class="meta">วันที่ <b>${drThaiDate(_drState.date)}</b><br>พนักงาน: <b>${esc(who)}</b><br><span style="font-size:8.5pt">พิมพ์เมื่อ ${new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</span></div>
     </div>
     <table class="sum">
-      <tr><th>วันนี้</th>${box(c.newToday.length,'เคสใหม่')}${box(c.updatedToday.length,'ติดตาม/อัปเดต')}${box(c.wonToday.length,bl('ปิดได้ (คัน)', c.wonToday, DR_WON_STATUSES))}${box(c.lostToday.length,bl('เสีย (คัน)', c.lostToday, DR_LOST_STATUSES))}</tr>
-      <tr><th>เดือนนี้</th>${box(c.newMonth.length,'เคสใหม่')}${box(c.wonMonth.length,bl('ปิดได้ (คัน)', c.wonMonth, DR_WON_STATUSES))}${box(c.lostMonth.length,bl('เสีย (คัน)', c.lostMonth, DR_LOST_STATUSES))}${box(c.winRateMonth===null?'—':c.winRateMonth+'%','อัตราปิดได้')}</tr>
+      <tr><th></th><td class="hd">เคสใหม่</td>${DR_CLOSE_TILES.map(t=>`<td class="hd">${t.label.replace(/^\S+\s/,'')}</td>`).join('')}</tr>
+      <tr><th>วันนี้</th>${box(c.newToday.length, vb(c.newToday))}<td class="box" colspan="4" style="text-align:left;padding-left:10px">ไฟแนนซ์คีย์/แก้ไขข้อมูล <b style="font-size:14pt">${finT.list.length}</b> เคส${finT.pending.length?' <span class="sub">(โหลดข้อมูลยังไม่ครบ '+finT.pending.length+' เคส)</span>':''}</td></tr>
+      <tr><th>เดือนนี้</th>${box(c.newMonth.length, vb(c.newMonth))}${DR_CLOSE_TILES.map(t=>{ const L=[...c.wonMonth,...c.lostMonth].filter(r=>(r.caseStatus||'รอดำเนินการ')===t.st); return box(L.length+' คัน', (t.cls==='done'||t.cls==='reject') ? mb(L) : ''); }).join('')}</tr>
     </table>
     <div class="pipe"><b>เคสที่ยังเปิดอยู่ ${c.open.length} เคส:</b> ${pipe}</div>
     ${table('⚠ เคสต้องตามด่วน '+c.urgent.length+' เคส (ถึงกำหนดนัด / ไม่มีอัปเดตเกิน '+STALE_DAYS+' วัน)', c.urgent, 'urgent', 'เหตุผล', 'warn')}
