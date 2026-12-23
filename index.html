@@ -6,7 +6,12 @@
 <!-- (30/9/2569) โหลด data.js แบบต่อท้ายเวลา (เปลี่ยนทุก 1 นาที) เพื่อให้ไฟล์ที่อัปโหลดใหม่จากปุ่ม ☁️ ขึ้นทันที ไม่ติดแคชเบราว์เซอร์ -->
 <script>document.write('<script src="data.js?t=' + Math.floor(Date.now()/60000) + '"><\/script>');</script>
 <script src="crm_template_data.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>
+  // (22/12/2569) iPhone/iPad: กันจอซูมเองตอนแตะช่องกรอก (ตัวอักษรเล็กกว่า 16px) — iOS ยังให้ถ่างนิ้วซูมได้ตามปกติ
+  (function(){ try{ var iOS=/iP(hone|od|ad)/.test(navigator.platform)||(navigator.userAgent.indexOf('Mac')>-1&&'ontouchend' in document);
+    if(iOS){ var m=document.querySelector('meta[name=viewport]'); if(m) m.setAttribute('content','width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover'); } }catch(e){} })();
+</script>
 <title>RST Promo Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1185,23 +1190,10 @@ body.printing #printArea{
 .dr-warn{ font-size:11px; color:#B8860B; margin-bottom:4px; }
 .dr-h{ font-size:13px; font-weight:700; margin:14px 0 6px; }
 .dr-hint{ font-size:11px; font-weight:500; color:var(--ink-soft); }
-.dr-grid{ display:grid; grid-template-columns:1.4fr repeat(4,1fr); gap:8px; }
-.dr-tile{ display:flex; flex-direction:column; justify-content:flex-start; font-family:'Kanit',sans-serif; text-align:left; background:var(--card); border:1.5px solid var(--line); border-left-width:5px; border-radius:12px; padding:9px 12px; cursor:pointer; color:var(--ink); }
-.dr-tile:hover:not(:disabled), .dr-tile.on{ box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
-.dr-tile:disabled{ cursor:default; }
-.dr-tile.zero .dr-num{ color:#bbb; }
-.dr-tile.new{ border-left-color:#2f6fb3; } .dr-tile.new .dr-num{ color:#2f6fb3; }
-.dr-tile.done{ border-left-color:#1e7e34; } .dr-tile.done .dr-num{ color:#1e7e34; }
-.dr-tile.wait{ border-left-color:#d68910; } .dr-tile.wait .dr-num{ color:#b9770e; }
-.dr-tile.reject{ border-left-color:#c0392b; } .dr-tile.reject .dr-num{ color:#c0392b; }
-.dr-grid-today{ grid-template-columns:1.4fr 1fr 2fr; }
-.dr-tile.fin{ border-left-color:#8e44ad; } .dr-tile.fin .dr-num{ color:#8e44ad; }
-.dr-tile.cancel{ border-left-color:#7f8c8d; } .dr-tile.cancel .dr-num{ color:#5d6d6e; }
-.dr-num{ font-size:28px; font-weight:800; line-height:1.1; }
-.dr-unit{ font-size:12px; font-weight:600; color:var(--ink-soft); margin-left:4px; }
-.dr-label{ font-size:12.5px; font-weight:700; color:var(--ink); }
-.dr-veh{ margin-top:5px; border-top:1px dashed var(--line); padding-top:4px; display:grid; grid-template-columns:1fr 1fr; gap:1px 12px; font-size:12px; }
-.dr-veh div{ display:flex; justify-content:space-between; } .dr-veh span{ color:var(--ink-soft); } .dr-veh b{ font-size:13px; }
+.dr-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.dr-tile{ background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; }
+.dr-num{ font-size:24px; font-weight:800; line-height:1.15; color:var(--ink); }
+.dr-label{ font-size:11px; color:var(--ink-soft); }
 .dr-pipes{ display:flex; flex-wrap:wrap; gap:6px; }
 .dr-pipe{ display:inline-flex; align-items:center; gap:6px; font-family:'Kanit',sans-serif; font-size:13px; padding:4px 10px 4px 4px; border-radius:20px; border:1.5px solid var(--line); background:#fff; cursor:pointer; }
 .dr-pipe:hover{ border-color:var(--accent); }
@@ -1260,14 +1252,95 @@ body.printing #printArea{
 @media (max-width:600px){
   .dr-break{ grid-template-columns:1fr; }
   .dr-grid{ grid-template-columns:repeat(2,1fr); }
-  .dr-tile.new{ grid-column:1 / -1; }
-  .dr-grid-today{ grid-template-columns:1fr; }
   .dr-print{ margin-left:0; width:100%; }
   .dr-note{ display:none; } .dr-table th:last-child{ display:none; }
   .dr-mnote{ display:-webkit-box !important; }
   .dr-mnote[hidden]{ display:none !important; }
   .dr-dwrap{ position:sticky; left:12px; width:calc(100vw - 90px); }
   .dr-dact a, .dr-dact button{ flex:1 1 auto; text-align:center; }
+}
+
+/* ===== (22/12/2569) ปรับหน้าจอมือถือให้ใช้ง่ายขึ้น ===== */
+.hf2-active{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.hf2-af{
+  font-family:'Kanit',sans-serif; font-size:12px; font-weight:600; white-space:nowrap;
+  padding:4px 10px; border-radius:20px; border:1.5px solid var(--accent);
+  background:color-mix(in srgb, var(--accent) 8%, white); color:var(--accent); cursor:pointer;
+}
+.hf2-done{
+  display:none; align-items:center; justify-content:center; gap:4px; width:100%;
+  font-family:'Kanit',sans-serif; font-size:14px; font-weight:700;
+  padding:10px 14px; border-radius:10px; border:none; background:var(--accent); color:#fff; cursor:pointer;
+}
+.history-empty .hf2-done{ display:inline-flex; }
+#historyPage{ height:100vh; height:100dvh; }
+
+@media (max-width:759px){
+  body{ padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+
+  /* หัวหน้าแรก: ชื่อแอปบรรทัดเดียว ปุ่มเล็กลง */
+  .topbar{ padding:8px 12px 8px; }
+  .topbar h1{ font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .topbar h1 .h1-long{ display:none; }
+  #topbar > div:first-child{ gap:8px; }
+  #topbar > div:first-child > div{ flex-shrink:0; }
+  #topbar > div:first-child button{ padding:6px 10px !important; font-size:13px !important; }
+  #promoUploadTopBtn .btn-txt{ display:none; }
+  .topbar .sub{ font-size:11px; margin-bottom:6px; }
+
+  /* หน้าแรก (ขั้นเลือกรุ่น): เดิมแถบบนติดหน้าจอ (sticky) แต่สูงกว่าจอ → เลื่อนนิ้วแล้วจอค้าง ต้องปัดยาวมากกว่าจะถึงปุ่ม "ดูโปร"
+     แก้ให้แถบบนเลื่อนตามปกติ และซ่อนส่วนผลลัพธ์ที่ถูกบังอยู่ข้างหลัง (จะโชว์ตอนกด "ดูโปร" เหมือนเดิม) */
+  .app:not(.step2):not(.step3) > .topbar{ position:relative; }
+  .app:not(.step2):not(.step3):not(.history) #mainPanel{ display:none; }
+  .app:not(.step2) #eqScrollBtn{ display:none !important; }
+
+  /* ปุ่มลอย: ย่อให้ไม่บังเนื้อหา + เว้นขอบล่างของ iPhone */
+  .eq-scroll-btn{ bottom:calc(12px + env(safe-area-inset-bottom)); right:12px; padding:8px 13px; font-size:12.5px; }
+  .rst-float-id{
+    transform:scale(.72) !important; transform-origin:left bottom !important;
+    left:8px !important; bottom:calc(8px + env(safe-area-inset-bottom)) !important;
+    opacity:.92;
+  }
+
+  /* หน้าประวัติ: หัว 2 แถว (กลับ+ชื่อ / เรียง+ปุ่มไอคอน) */
+  .history-topbar{ flex-wrap:wrap; row-gap:6px; padding:8px 10px; }
+  .history-topbar h2{ display:block; flex:1 1 50%; font-size:15px; }
+  .hist-sort-header{ order:3; flex:1 1 0; min-width:90px; }
+  .hist-sort-header select{ max-width:none; width:100%; font-size:13px; padding:7px 6px; }
+  .history-topbar .history-tab-btn{ order:4; padding:7px 0; width:40px; flex:0 0 40px; text-align:center; font-size:15px; }
+
+  /* แผงค้นหา */
+  .hist-filter.hf2{ max-height:none; overflow:visible; }
+  .hf2-chiprow{ flex-wrap:wrap; overflow:visible; row-gap:6px; }
+  .hf2-chiprow .hf2-sep, .hf2-chiprow .hf2-rowlabel{ display:none; }
+  .hf2-chiprow .hf-status-chips{
+    display:flex; flex-wrap:nowrap; gap:6px; width:100%; flex-basis:100%;
+    overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-bottom:2px;
+  }
+  .hf2-chiprow .hf-status-chips::-webkit-scrollbar{ display:none; }
+  .hf2-chiprow .hf-status-chips > *{ flex-shrink:0; }
+  .hist-filter.hf2 .hf-status-chip, .hf2-toggle-chip{ padding:6px 12px; font-size:13px !important; }
+
+  /* ตัวกรองละเอียด: ช่องใหญ่พอแตะง่าย, เลื่อนในกรอบไม่ดันรายการหายไป */
+  .hf2-adv{ max-height:min(52vh, 430px); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px; gap:8px; }
+  .hist-filter.hf2 .hf2-grid input, .hist-filter.hf2 .hf2-grid select{ font-size:15px; padding:9px 10px; }
+  .hist-filter.hf2 label{ font-size:12px; }
+  .hf2-done{ display:flex; position:sticky; bottom:0; z-index:2; box-shadow:0 -6px 10px -6px rgba(0,0,0,.15); }
+  .hf2-export{ display:grid !important; grid-template-columns:1fr auto 1fr; gap:6px; align-items:center; }
+  .hf2-export > .hf2-rowlabel{ grid-column:1 / -1; white-space:normal; }
+  .hist-filter.hf2 .hf2-export input[type=date]{ width:100%; font-size:14px; padding:7px 6px; }
+  .hf2-export .hf2-link{ grid-column:1 / -1; justify-self:start; }
+  .hf2-export .hf2-export-btn{ grid-column:1 / -1; }
+
+  /* รายการ: เว้นท้ายไม่ให้โดนปุ่มลอยบัง */
+  .history-list{ padding-bottom:calc(80px + env(safe-area-inset-bottom)); }
+  .history-empty small{ display:inline-block; margin-top:6px; line-height:1.6; }
+}
+@media (max-width:360px){
+  .history-topbar{ padding:6px 8px; column-gap:4px; }
+  .history-topbar .history-tab-btn{ width:34px; flex:0 0 34px; font-size:14px; }
+  .hist-sort-header{ min-width:72px; }
+  .history-topbar h2{ font-size:14px; }
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1280,9 +1353,9 @@ body.printing #printArea{
 <div class="app">
 <div class="topbar" id="topbar">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <h1>โปรไหนเหมาะ? — RST Promo Finder</h1>
+    <h1><span class="h1-long">โปรไหนเหมาะ? — </span>RST Promo Finder</h1>
     <div style="display:flex;gap:6px">
-      <button id="promoUploadTopBtn" onclick="openPromoUploadModal()" style="font-family:'Kanit',sans-serif;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;white-space:nowrap;display:none" title="อัปโหลดไฟล์โปรโมชั่น (data.js) ขึ้น GitHub">☁️ อัปโหลดโปร</button>
+      <button id="promoUploadTopBtn" onclick="openPromoUploadModal()" style="font-family:'Kanit',sans-serif;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;white-space:nowrap;display:none" title="อัปโหลดไฟล์โปรโมชั่น (data.js) ขึ้น GitHub">☁️<span class="btn-txt"> อัปโหลดโปร</span></button>
       <button onclick="openHistory()" style="font-family:'Kanit',sans-serif;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;white-space:nowrap">📋 ประวัติ</button>
     </div>
   </div>
@@ -1507,12 +1580,14 @@ body.printing #printArea{
     <!-- (2/11/2569) จัดหน้าค้นหาใหม่: แถวค้นหาด่วน + สถานะแบบแถวเดียว + ตัวกรองละเอียดพับเก็บได้ ไม่ต้องเลื่อนเยอะ -->
     <div class="hf2-searchrow">
       <div class="hf2-search">
-        <input type="search" id="hf_quick" placeholder="🔍 พิมพ์ค้นหา: ชื่อ, เบอร์, ที่อยู่, รุ่น, โปร, สาขา..." oninput="filterHistory()" autocomplete="off">
+        <input type="search" id="hf_quick" name="rst_hist_q" placeholder="🔍 ชื่อ, เบอร์, ที่อยู่, รุ่น, โปร..." oninput="filterHistory()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-lpignore="true" data-1p-ignore data-form-type="other">
         <button type="button" class="hf2-search-x" id="hf_quickClear" onclick="document.getElementById('hf_quick').value='';filterHistory();document.getElementById('hf_quick').focus()" title="ล้างคำค้น" style="display:none">✕</button>
       </div>
       <button type="button" class="hf2-adv-btn" id="hf_advBtn" onclick="toggleHistAdvanced()">⚙️ ตัวกรองละเอียด <span id="hf_advBadge" class="hf2-badge" style="display:none"></span><span class="hf2-caret"></span></button>
       <button type="button" class="hf2-clear" onclick="clearHistoryFilter()" title="ล้างตัวกรองทั้งหมด">✕ ล้างทั้งหมด</button>
     </div>
+
+    <div class="hf2-active" id="hf_activeStrip" style="display:none"></div>
 
     <div class="hf2-chiprow">
       <label class="hf2-toggle-chip stale" id="hf_staleChip"><input type="checkbox" id="hf_staleOnly" onchange="filterHistory()">⏰ ค้างนาน</label>
@@ -1526,11 +1601,11 @@ body.printing #printArea{
       <div class="hf2-grid">
         <div class="hist-filter-group">
           <label for="hf_name">ชื่อลูกค้า</label>
-          <input type="text" id="hf_name" placeholder="ชื่อ-นามสกุล" oninput="filterHistory()">
+          <input type="search" id="hf_name" name="rst_hist_cust" placeholder="ชื่อ-นามสกุล" oninput="filterHistory()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-lpignore="true" data-1p-ignore data-form-type="other">
         </div>
         <div class="hist-filter-group">
           <label for="hf_phone">เบอร์โทร</label>
-          <input type="text" id="hf_phone" placeholder="0xx-xxx" inputmode="tel" oninput="filterHistory()">
+          <input type="search" id="hf_phone" name="rst_hist_tel" placeholder="0xx-xxx" inputmode="tel" oninput="filterHistory()" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-lpignore="true" data-1p-ignore data-form-type="other">
         </div>
         <div class="hist-filter-group">
           <label for="hf_model">รุ่นรถ</label>
@@ -1563,6 +1638,7 @@ body.printing #printArea{
           </select>
         </div>
       </div>
+      <button type="button" class="hf2-done" onclick="toggleHistAdvanced(false)">✓ เสร็จ · ดูรายการ <span id="hf_doneCount"></span></button>
       <div id="exportCrmDateRangeBox" class="hf2-export" style="display:none">
         <span class="hf2-rowlabel">📤 Export CRM — ช่วงวันที่บันทึก:</span>
         <input type="date" id="crmExportFromDate" title="จากวันที่ (บันทึกเมื่อ)">
@@ -6593,6 +6669,22 @@ window.addEventListener('rst:authenticated', function(e){
   if(document.querySelector('.app') && document.querySelector('.app').classList.contains('history') && typeof loadHistory === 'function') loadHistory();
 });
 
+// (22/12/2569) ป้ายชื่อผู้ใช้ลอยมุมซ้ายล่าง (สร้างโดย auth.js) บังเนื้อหาบนมือถือ → ติด class ให้ CSS ย่อขนาด
+function tagFloatingIdentity(){
+  try{
+    const mine = new Set(['eqScrollBtn']);
+    document.querySelectorAll('body > *, body > * > *').forEach(el => {
+      if(mine.has(el.id) || el.classList.contains('rst-float-id')) return;
+      const cs = getComputedStyle(el);
+      if(cs.position !== 'fixed' || cs.display === 'none') return;
+      const r = el.getBoundingClientRect();
+      if(r.width > 0 && r.width < 280 && r.height < 90 && r.left < 60 && r.bottom > innerHeight - 120) el.classList.add('rst-float-id');
+    });
+  }catch(e){}
+}
+window.addEventListener('rst:authenticated', () => { setTimeout(tagFloatingIdentity, 300); setTimeout(tagFloatingIdentity, 1500); });
+window.addEventListener('load', () => setTimeout(tagFloatingIdentity, 800));
+
 function openIdentityModal(){
   if(window.RSTAuth && window.RSTAuth.renderIdentity) window.RSTAuth.renderIdentity();
   document.getElementById('identityModalBg').style.display = 'flex';
@@ -7066,51 +7158,10 @@ async function ghuDownloadCurrent(){
 // เหลือ: ผลงานวันนี้ · ยอดสะสมเดือนนี้ · ไปป์ไลน์ (จำนวนเคส) · เคสต้องตามด่วน · นัดพรุ่งนี้ · รายการที่ทำวันนี้ · สรุปรายพนักงาน (ผู้จัดการ)
 // คำนวณจาก _allHistoryRecords ในเครื่องล้วนๆ ไม่ยิง request เพิ่ม
 // หมายเหตุ: ระบบไม่ได้เก็บ "วันที่เปลี่ยนสถานะ" แยกไว้ — "ปิดได้/เสีย วันนี้" จึงนับจากเคสที่สถานะปัจจุบันเป็นปิดแล้ว และอัปเดตล่าสุด (lastNoteAt) ตรงกับวันที่รายงาน
-let _drState = { date:'', person:null, note:'', pick:'' };
+let _drState = { date:'', person:null, note:'', monthStatus:'' };
 // (6/11/2569) สถานะที่นับเป็น ปิดได้ / เสีย — ใช้แตกตัวเลขรายเงื่อนไขให้เห็นชัดว่าแต่ละก้อนมาจากสถานะอะไร
 const DR_WON_STATUSES  = ['อนุมัติแล้ว','ส่งมอบแล้ว/ปิดเคส'];
 const DR_LOST_STATUSES = ['ไม่อนุมัติ','ยกเลิกเคส'];
-// (17/12/2569) หน้ารายงานใหม่: แยกสถานะปิดเป็น 4 ช่องตรงๆ (ส่งแล้ว / รอส่ง / ไม่อนุมัติ / ยกเลิก) ไม่รวมเป็น "ปิดได้/เสีย" แล้ว
-const DR_CLOSE_TILES = [
-  { st:'ส่งมอบแล้ว/ปิดเคส', label:'✅ ส่งแล้ว',    cls:'done'   },
-  { st:'อนุมัติแล้ว',        label:'⏳ รอส่ง',      cls:'wait'   },
-  { st:'ไม่อนุมัติ',         label:'❌ ไม่อนุมัติ', cls:'reject' },
-  { st:'ยกเลิกเคส',          label:'🚫 ยกเลิก',     cls:'cancel' },
-];
-// (17/12/2569) แยกเคสใหม่ตามประเภทรถ — ดูจาก brand/model/seg ที่บันทึกไว้ในเคส
-const DR_VEH_TYPES = [['new','รถมือ 1'],['used','รถมือ 2'],['combine','รถเกี่ยว'],['excavator','รถขุด'],['drone','โดรน']];
-function drVehType(r){
-  const b = String(r.brand||'').trim().toLowerCase(), m = String(r.model||''), sg = String(r.seg||'');
-  if(r.saleType === 'used' || sg === 'รถมือสอง' || /มือสอง/.test(m)) return 'used';
-  if(/^P(60|100)\b/i.test(m) || /โดรน|drone/i.test(b)) return 'drone'; // โดรนเคยถูกบันทึก brand เป็น "รถขุด" → เช็คจากชื่อรุ่นก่อน
-  if(b === 'รถเกี่ยว' || b === 'combine') return 'combine';
-  if(b === 'รถขุด' || b === 'excavator') return 'excavator';
-  return 'new';
-}
-function drVehBreak(list){
-  const n = {}; list.forEach(r => { const t = drVehType(r); n[t] = (n[t]||0) + 1; });
-  return DR_VEH_TYPES.filter(([k]) => n[k]).map(([k,l]) => [l, n[k]]);
-}
-// (17/12/2569) "ไฟแนนซ์คีย์/แก้ไขวันนี้" — ข้อมูลสรุปไม่มีว่าใครแก้ จึงดูจาก Timeline ฉบับเต็ม (_drFullCache ที่ drSyncNotes โหลดมา)
-// นับเคสที่มีรายการใน Timeline วันนั้นโดยบทบาทไฟแนนซ์ (admin/manager — ตาม isFinanceUser)
-const DR_FIN_ROLES = ['admin','manager','finance','supervisor','staff'];
-function drTsKey(ts){
-  if(!ts) return '';
-  const m = String(ts).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); // รูปแบบ th-TH เช่น 17/12/2569 18:24:05
-  if(m){ let y = +m[3]; if(y > 2400) y -= 543; return y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'); }
-  return drDayKey(ts);
-}
-function drFinTouched(records, dateKey){
-  const cands = records.filter(r => drDayKey(r.lastNoteAt) === dateKey);
-  const list = [], pending = [];
-  cands.forEach(r => {
-    const full = _drFullCache[r.id];
-    if(!full){ pending.push(r); return; }
-    const hit = (full.updates||[]).some(u => u && DR_FIN_ROLES.includes(String(u.byRole||'').toLowerCase()) && drTsKey(u.ts) === dateKey);
-    if(hit) list.push(r);
-  });
-  return { list, pending, cands };
-}
 function drCountBy(list, status){ return list.filter(r => (r.caseStatus||'รอดำเนินการ') === status).length; }
 function drBreakText(list, statuses){ return statuses.map(s => s.replace('/ปิดเคส','') + ' ' + drCountBy(list, s)).join(' · '); }
 function drDayKey(v){
@@ -7174,28 +7225,8 @@ function renderDashboard(){
   const isMgr = isManagerUser();
   const esc = escapeHtml;
 
-  // (17/12/2569) การ์ดตัวเลข: ชื่อด้านบน · ตัวเลขใหญ่ + หน่วย · กดเพื่อกาง/ซ่อนรายชื่อเคสใต้แถว
-  const tile = (key, num, label, unit, cls, extra) => {
-    const on = _drState.pick === key;
-    return `<button type="button" id="drTile_${key.replace(/[^a-z0-9]/gi,'_')}" class="dr-tile ${cls||''}${on?' on':''}${num?'':' zero'}" ${num?`onclick="_drState.pick=_drState.pick==='${key}'?'':'${key}';renderDashboard()"`:'disabled'}>
-      <div class="dr-label">${label}</div><div class="dr-num">${num}<span class="dr-unit">${unit}</span></div>${extra||''}</button>`;
-  };
-  const vehList = list => { const v = drVehBreak(list); return v.length ? `<div class="dr-veh">${v.map(([l,n]) => `<div><span>${l}</span><b>${n}</b></div>`).join('')}</div>` : ''; };
-  const tileRow = (scope, newList, closeList) => `<div class="dr-grid">
-      ${tile(scope+':new', newList.length, '🆕 เคสใหม่', 'เคส', 'new', vehList(newList))}
-      ${DR_CLOSE_TILES.map(t => tile(scope+':'+t.st, drCountBy(closeList, t.st), t.label, 'คัน', t.cls)).join('')}
-    </div>`;
-  const fin = drFinTouched(records, _drState.date);
-  const finExtra = () => fin.pending.length ? `<div class="dr-tsub" id="drFinPending">กำลังโหลดข้อมูลอีก ${fin.pending.length} เคส…</div>` : '';
-  const pickList = (scope, newList, closeList) => {
-    const pk = _drState.pick || '';
-    if(!pk.startsWith(scope+':')) return '';
-    const st = pk.slice(scope.length+1);
-    const list = st === 'new' ? newList : st === 'fin' ? fin.list : closeList.filter(r => (r.caseStatus||'รอดำเนินการ') === st);
-    if(!list.length) return '';
-    const name = st === 'new' ? 'เคสใหม่' : st === 'fin' ? 'ไฟแนนซ์คีย์/แก้ไข' : (DR_CLOSE_TILES.find(t => t.st === st)||{}).label || st;
-    return `<div class="dr-blist"><div class="dr-hint" style="margin:6px 0 4px">${name} · ${list.length} รายการ</div>${caseTable(list, 'month', 'วันที่')}</div>`;
-  };
+  const tile = (num, label, color, onclick, sub) => `<div class="dr-tile"${onclick?` onclick="${onclick}" style="cursor:pointer"`:''}>
+      <div class="dr-num"${color?` style="color:${color}"`:''}>${num}</div><div class="dr-label">${label}</div>${sub?`<div class="dr-tsub">${sub}</div>`:''}</div>`;
 
   const pipeChips = CASE_STATUSES.filter(s => statusSlug(s)==='wait').map(s => {
     const n = records.filter(r => (CASE_STATUSES.includes(r.caseStatus)?r.caseStatus:'รอดำเนินการ') === s).length;
@@ -7225,12 +7256,32 @@ function renderDashboard(){
   let staffHtml = '';
   if(isMgr && !_drState.person && people.length){
     staffHtml = `<div class="dr-h">👥 สรุปรายพนักงาน</div><div class="dr-tablewrap"><table class="dr-table dr-staff">
-      <thead><tr><th>พนักงาน</th><th>ใหม่วันนี้</th><th>อัปเดตวันนี้</th><th>ส่งแล้ว (เดือนนี้)</th><th>รอส่ง (เดือนนี้)</th><th>เคสเปิด</th><th>ต้องตามด่วน</th></tr></thead><tbody>` +
+      <thead><tr><th>พนักงาน</th><th>ใหม่วันนี้</th><th>อัปเดตวันนี้</th><th>ปิดได้เดือนนี้</th><th>เคสเปิด</th><th>ต้องตามด่วน</th></tr></thead><tbody>` +
       people.map(p => {
         const pc = drCompute(_allHistoryRecords.filter(r => (r.branch||'').trim()===p), _drState.date);
-        return `<tr onclick="_drState.person='${esc(p)}';renderDashboard()"><td><b>${esc(p)}</b></td><td>${pc.newToday.length}</td><td>${pc.updatedToday.length}</td><td>${drCountBy(pc.wonMonth,'ส่งมอบแล้ว/ปิดเคส')}</td><td>${drCountBy(pc.wonMonth,'อนุมัติแล้ว')}</td><td>${pc.open.length}</td><td${pc.urgent.length?' style="color:#c0392b;font-weight:700"':''}>${pc.urgent.length}</td></tr>`;
+        return `<tr onclick="_drState.person='${esc(p)}';renderDashboard()"><td><b>${esc(p)}</b></td><td>${pc.newToday.length}</td><td>${pc.updatedToday.length}</td><td>${pc.wonMonth.length}</td><td>${pc.open.length}</td><td${pc.urgent.length?' style="color:#c0392b;font-weight:700"':''}>${pc.urgent.length}</td></tr>`;
       }).join('') + `</tbody></table></div>`;
   }
+
+  // (6/11/2569) แตกยอดปิดได้/เสียของเดือนเป็นรายสถานะ (คัน) — กดแต่ละแถวเพื่อดูรายชื่อเคสในเงื่อนไขนั้น
+  const mRow = (st, list, cls) => {
+    const n = drCountBy(list, st);
+    const on = _drState.monthStatus === st;
+    return `<button type="button" class="dr-brow${on?' on':''}" ${n?`onclick="_drState.monthStatus=_drState.monthStatus==='${st}'?'':'${st}';renderDashboard()"`:'disabled'}>
+      <span class="case-status-badge status-${cls}">${esc(st)}</span><b>${n}</b><span class="dr-bunit">คัน</span>${n?`<span class="dr-bmore">${on?'▾ ซ่อน':'▸ ดูรายชื่อ'}</span>`:''}</button>`;
+  };
+  const mList = st => {
+    if(!st) return '';
+    const src = DR_WON_STATUSES.includes(st) ? c.wonMonth : c.lostMonth;
+    const list = src.filter(r => (r.caseStatus||'รอดำเนินการ') === st);
+    return `<div class="dr-blist"><div class="dr-hint" style="margin:6px 0 4px">เคสสถานะ "${esc(st)}" ในเดือนนี้ ${list.length} คัน</div>${caseTable(list, 'month', 'วันที่ปิด')}</div>`;
+  };
+  const monthBreakHtml = `<div class="dr-break">
+      <div class="dr-bgrp good"><div class="dr-bh">✅ ปิดได้ ${c.wonMonth.length} คัน</div>${DR_WON_STATUSES.map(s=>mRow(s, c.wonMonth, 'good')).join('')}</div>
+      <div class="dr-bgrp bad"><div class="dr-bh">❌ เสีย ${c.lostMonth.length} คัน</div>${DR_LOST_STATUSES.map(s=>mRow(s, c.lostMonth, 'bad')).join('')}</div>
+    </div>
+    ${[...DR_WON_STATUSES, ...DR_LOST_STATUSES].includes(_drState.monthStatus) ? mList(_drState.monthStatus) : ''}
+    <div class="dr-hint" style="margin-top:4px">นับจากเคสที่สถานะปัจจุบันเป็นเงื่อนไขนั้น และอัปเดตล่าสุดอยู่ในเดือนนี้</div>`;
 
   box.innerHTML = `
     <div class="dr-controls">
@@ -7242,16 +7293,22 @@ function renderDashboard(){
     </div>
     ${_historyLoadedFull ? '' : `<div class="dr-warn">ข้อมูลยังโหลดไม่ครบ ตัวเลขอาจไม่ครบทุกเคส</div>`}
 
-    <div class="dr-h">📅 วันที่ ${drThaiDate(_drState.date)}</div>
-    <div class="dr-grid dr-grid-today">
-      ${tile('d:new', c.newToday.length, '🆕 เคสใหม่', 'เคส', 'new', vehList(c.newToday))}
-      ${tile('d:fin', fin.list.length, '🧾 ไฟแนนซ์คีย์/แก้ไขข้อมูล', 'เคส', 'fin', finExtra())}
+    <div class="dr-h">📅 ผลงานวันที่ ${drThaiDate(_drState.date)}</div>
+    <div class="dr-grid">
+      ${tile(c.newToday.length, 'เคสใหม่')}
+      ${tile(c.updatedToday.length, 'ติดตาม/อัปเดตเคสเดิม')}
+      ${tile(c.wonToday.length, '✅ ปิดได้ (คัน)', '#1e7e34', '', drBreakText(c.wonToday, DR_WON_STATUSES))}
+      ${tile(c.lostToday.length, '❌ เสีย (คัน)', c.lostToday.length?'#c0392b':'', '', drBreakText(c.lostToday, DR_LOST_STATUSES))}
     </div>
-    ${pickList('d', c.newToday, [])}
 
-    <div class="dr-h">📈 สะสมเดือนนี้ <span class="dr-hint">(ถึง ${drThaiDate(_drState.date)})</span></div>
-    ${tileRow('m', c.newMonth, [...c.wonMonth, ...c.lostMonth])}
-    ${pickList('m', c.newMonth, [...c.wonMonth, ...c.lostMonth])}
+    <div class="dr-h">📈 ยอดสะสมเดือนนี้ (ถึง ${drThaiDate(_drState.date)})</div>
+    <div class="dr-grid">
+      ${tile(c.newMonth.length, 'เคสใหม่')}
+      ${tile(c.wonMonth.length, '✅ ปิดได้ (คัน)', '#1e7e34', '', drBreakText(c.wonMonth, DR_WON_STATUSES))}
+      ${tile(c.lostMonth.length, '❌ เสีย (คัน)', c.lostMonth.length?'#c0392b':'', '', drBreakText(c.lostMonth, DR_LOST_STATUSES))}
+      ${tile(c.winRateMonth===null?'—':c.winRateMonth+'%', 'อัตราปิดได้', '', '', 'ปิดได้ ÷ (ปิดได้ + เสีย)')}
+    </div>
+    ${monthBreakHtml}
 
     <div class="dr-h">🔄 เคสที่ยังเปิดอยู่ ${c.open.length} เคส <span class="dr-hint">(กดเพื่อดูรายการ)</span></div>
     <div class="dr-pipes">${pipeChips}</div>
@@ -7270,7 +7327,7 @@ function renderDashboard(){
     <div class="dr-h">✍️ สรุป / ปัญหา / แผนพรุ่งนี้ <span class="dr-hint">(พิมพ์ออกไปพร้อมรายงาน)</span></div>
     <textarea id="drNote" class="dr-notebox" rows="3" placeholder="เช่น ลูกค้านัดดูรถพรุ่งนี้ 2 ราย, รอเอกสารจากไฟแนนซ์..." oninput="_drState.note=this.value">${esc(_drState.note)}</textarea>
   `;
-  drSyncNotes([...fin.pending, ...c.urgent, ...c.tomorrowList, ...c.touchedToday]);
+  drSyncNotes([...c.urgent, ...c.tomorrowList, ...c.touchedToday]);
 }
 
 // กดแถวในตารางรายงาน → กาง/พับรายละเอียดใต้แถวนั้น (ยังไม่ออกจากหน้ารายงาน)
@@ -7311,25 +7368,11 @@ function drSyncNotes(list){
           _drFullCache[r.id] = full;
           drApplyFreshNote(r.id, full.updates);
         }
-        drRefreshFinTile();
         next();
       });
     }
   };
   next();
-}
-// (17/12/2569) อัปเดตตัวเลขช่อง "ไฟแนนซ์คีย์/แก้ไข" ทันทีที่โหลด Timeline เสร็จทีละเคส (ไม่ render ทั้งหน้าใหม่ แถวที่กางไว้จะได้ไม่พับ)
-function drRefreshFinTile(){
-  const el = document.getElementById('drTile_d_fin');
-  if(!el) return;
-  const fin = drFinTouched(drFilteredRecords(), _drState.date);
-  const n = fin.list.length;
-  el.querySelector('.dr-num').firstChild.nodeValue = n;
-  el.classList.toggle('zero', !n);
-  el.disabled = !n;
-  el.setAttribute('onclick', n ? "_drState.pick=_drState.pick==='d:fin'?'':'d:fin';renderDashboard()" : '');
-  const pend = document.getElementById('drFinPending');
-  if(pend){ if(fin.pending.length) pend.textContent = 'กำลังโหลดข้อมูลอีก ' + fin.pending.length + ' เคส…'; else pend.remove(); }
 }
 function drToggleRow(tr, id){
   const next = tr.nextElementSibling;
@@ -7524,11 +7567,8 @@ function printDailyReport(){
 
   // (12/11/2569) ใบพิมพ์เอาแค่ถึงตาราง "เคสต้องตามด่วน" — ตัดสรุปรายพนักงาน / นัดพรุ่งนี้ / เคสที่ทำวันนี้ ออก (บนจอยังดูได้เหมือนเดิม)
   const note = (document.getElementById('drNote')?.value || _drState.note || '').trim();
-  const finT = drFinTouched(records, _drState.date);
-  // (17/12/2569) แยกรุ่นรถในช่องส่งแล้ว / ไม่อนุมัติ ของใบพิมพ์ — เรียงจากรุ่นที่มากสุด
-  const mb = list => { const n={}; list.forEach(r=>{ const m=String(r.model||'-').trim(); n[m]=(n[m]||0)+1; });
-    return Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([m,k])=>`<div class="ml"><span>${esc(m)}</span><b>${k}</b></div>`).join(''); };
-  const vb = list => drVehBreak(list).map(([l,n]) => l+' '+n).join(' · '); // (17/12/2569) แยกประเภทรถของเคสใหม่
+  const brk = (list, sts) => sts.map(st => [st.replace('/ปิดเคส',''), drCountBy(list, st)]).filter(x => x[1]).map(x => x[0]+' '+x[1]).join(' · '); // ตัดเงื่อนไขที่เป็น 0
+  const bl = (label, list, sts) => { const t = brk(list, sts); return label + (t ? '<br>' + t : ''); };
   const html = `<div><style>
     .drp{ font-family:'Sarabun','Kanit',sans-serif; font-size:10pt; color:#000; line-height:1.35; }
     .drp .top{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #000; padding-bottom:4px; margin-bottom:8px; }
@@ -7539,8 +7579,6 @@ function printDailyReport(){
     .drp .box{ border:1px solid #000; text-align:center; padding:4px 2px; }
     .drp .box .n{ font-size:16pt; font-weight:bold; line-height:1.1; }
     .drp .box .l{ font-size:9pt; }
-    .drp .box .l .ml{ display:flex; justify-content:space-between; gap:4px; text-align:left; font-size:8.5pt; border-top:1px dotted #999; padding:0 3px; }
-    .drp .sum td.hd{ text-align:center; font-weight:bold; font-size:9.5pt; background:#e6e6e6; border:1px solid #000; padding:2px; }
     .drp .pipe{ font-size:9.5pt; margin:4px 0 2px; }
     .drp .pp{ display:inline-block; border:1px solid #888; border-radius:10px; padding:0 7px; margin:2px 3px 2px 0; }
     .drp .sec{ padding-top:5px; }
@@ -7568,9 +7606,8 @@ function printDailyReport(){
       <div class="meta">วันที่ <b>${drThaiDate(_drState.date)}</b><br>พนักงาน: <b>${esc(who)}</b><br><span style="font-size:8.5pt">พิมพ์เมื่อ ${new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</span></div>
     </div>
     <table class="sum">
-      <tr><th></th><td class="hd">เคสใหม่</td>${DR_CLOSE_TILES.map(t=>`<td class="hd">${t.label.replace(/^\S+\s/,'')}</td>`).join('')}</tr>
-      <tr><th>วันนี้</th>${box(c.newToday.length, vb(c.newToday))}<td class="box" colspan="4" style="text-align:left;padding-left:10px">ไฟแนนซ์คีย์/แก้ไขข้อมูล <b style="font-size:14pt">${finT.list.length}</b> เคส${finT.pending.length?' <span class="sub">(โหลดข้อมูลยังไม่ครบ '+finT.pending.length+' เคส)</span>':''}</td></tr>
-      <tr><th>เดือนนี้</th>${box(c.newMonth.length, vb(c.newMonth))}${DR_CLOSE_TILES.map(t=>{ const L=[...c.wonMonth,...c.lostMonth].filter(r=>(r.caseStatus||'รอดำเนินการ')===t.st); return box(L.length+' คัน', (t.cls==='done'||t.cls==='reject') ? mb(L) : ''); }).join('')}</tr>
+      <tr><th>วันนี้</th>${box(c.newToday.length,'เคสใหม่')}${box(c.updatedToday.length,'ติดตาม/อัปเดต')}${box(c.wonToday.length,bl('ปิดได้ (คัน)', c.wonToday, DR_WON_STATUSES))}${box(c.lostToday.length,bl('เสีย (คัน)', c.lostToday, DR_LOST_STATUSES))}</tr>
+      <tr><th>เดือนนี้</th>${box(c.newMonth.length,'เคสใหม่')}${box(c.wonMonth.length,bl('ปิดได้ (คัน)', c.wonMonth, DR_WON_STATUSES))}${box(c.lostMonth.length,bl('เสีย (คัน)', c.lostMonth, DR_LOST_STATUSES))}${box(c.winRateMonth===null?'—':c.winRateMonth+'%','อัตราปิดได้')}</tr>
     </table>
     <div class="pipe"><b>เคสที่ยังเปิดอยู่ ${c.open.length} เคส:</b> ${pipe}</div>
     ${table('⚠ เคสต้องตามด่วน '+c.urgent.length+' เคส (ถึงกำหนดนัด / ไม่มีอัปเดตเกิน '+STALE_DAYS+' วัน)', c.urgent, 'urgent', 'เหตุผล', 'warn')}
@@ -7642,6 +7679,7 @@ function openHistory(){
   window.scrollTo(0,0);
   updateExportCrmButtonVisibility();
   closeHistFilterPanel();
+  scrubHistAutofill();
   if(!userName || !userRole) openIdentityModal();
   loadHistory();
 }
@@ -7870,9 +7908,94 @@ let _allHistoryRecords = [];
 // กันไม่ให้ fetchAndPatchFullDetail ที่ยิง GET ไป backend ค้างอยู่ เอาข้อมูลเก่ามาทับตอนตอบกลับช้า
 let _pinnedCardFields = {};
 
+// ===== (22/12/2569) ค้นหาให้แม่นขึ้น + กันเบราว์เซอร์เติม "admin" ลงช่องค้นหาเอง =====
+// ตัดวรรณยุกต์/การันต์/ช่องว่างแฝง ออกก่อนเทียบ → "เทพประสิท" เจอ "เทพประสิทธิ์", "สมชาย" เจอ "สมชาย ใจดี"
+function histNorm(s){
+  return String(s==null?'':s).normalize('NFC').toLowerCase()
+    .replace(/[\u200B-\u200D\uFEFF\u00A0]/g,' ')
+    .replace(/[\u0E47-\u0E4E]/g,'')
+    .replace(/\s+/g,' ').trim();
+}
+// เบอร์โทร: เทียบเฉพาะตัวเลข → "0812345678" เจอ "081-234-5678", "+66 81..." ก็เจอ
+function histDigits(s){
+  let d = String(s==null?'':s).replace(/\D/g,'');
+  if(d.length >= 10 && d.indexOf('66') === 0) d = '0' + d.slice(2);
+  return d;
+}
+function histTextHas(hay, needle){
+  if(!needle) return true;
+  return hay.includes(needle) || hay.replace(/ /g,'').includes(needle.replace(/ /g,''));
+}
+function histPhoneHas(phone, q){
+  const qd = histDigits(q);
+  if(qd.length >= 3){
+    const pd = histDigits(phone);
+    if(pd.includes(qd)) return true;
+    if(qd[0] === '0' && pd.includes(qd.slice(1))) return true;
+    return false;
+  }
+  return String(phone||'').includes(String(q||'').trim());
+}
+// ช่องค้นหาในหน้าประวัติไม่ควรมีชื่อผู้ใช้ที่ login อยู่ (Safari/Chrome ชอบเติม username ที่จำไว้ลงไปเอง)
+const _histTyped = new WeakSet();
+function histIdentityNames(){
+  const out = new Set();
+  const add = v => { v = histNorm(v); if(v) out.add(v); };
+  try{
+    const s = window.RSTAuth && window.RSTAuth.getSession && window.RSTAuth.getSession();
+    if(s){ add(s.username); add(s.user); add(s.name); add(s.email); if(s.email) add(String(s.email).split('@')[0]); }
+  }catch(e){}
+  add(typeof userName !== 'undefined' ? userName : '');
+  ['admin','administrator'].forEach(add);
+  return out;
+}
+function scrubHistAutofill(){
+  let changed = false;
+  const ids = histIdentityNames();
+  [['hf_quick',false],['hf_name',true],['hf_phone',true]].forEach(([id, advField]) => {
+    const el = document.getElementById(id);
+    if(!el || !el.value) return;
+    if(_histTyped.has(el)) return;                 // พิมพ์เองจริง → ไม่แตะ
+    const v = histNorm(el.value);
+    // ช่องละเอียด (ชื่อ/เบอร์) ไม่มีโค้ดไหนเติมค่าให้ → ถ้าไม่ได้พิมพ์เองแปลว่าเบราว์เซอร์เติม ล้างทิ้ง
+    // ช่องค้นหาด่วน (บางปุ่มในแอปเติมชื่อลูกค้าให้) → ล้างเฉพาะเมื่อเป็นชื่อผู้ใช้/admin
+    if(advField || ids.has(v)){ el.value = ''; changed = true; }
+  });
+  return changed;
+}
+function initHistAutofillGuard(){
+  ['hf_quick','hf_name','hf_phone'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el || el._rstGuard) return;
+    el._rstGuard = true;
+    const mark = () => _histTyped.add(el);
+    ['keydown','paste','cut','drop','compositionstart'].forEach(ev => el.addEventListener(ev, mark));
+    el.addEventListener('beforeinput', e => { if(e.inputType && e.inputType !== 'insertReplacementText') mark(); });
+    el.addEventListener('search', () => { if(!el.value) _histTyped.delete(el); });
+  });
+  // ฟอร์มกรอกข้อมูลลูกค้า: ปิด autofill ของเบราว์เซอร์ (ไม่งั้นช่องชื่อลูกค้าโดนเติม admin เหมือนกัน)
+  document.querySelectorAll('input:not([autocomplete])').forEach(el => {
+    const t = (el.getAttribute('type')||'text').toLowerCase();
+    if(['text','search','tel',''].includes(t)) el.setAttribute('autocomplete','off');
+  });
+  scrubHistAutofill();
+}
+document.addEventListener('DOMContentLoaded', initHistAutofillGuard);
+window.addEventListener('pageshow', () => { initHistAutofillGuard(); if(scrubHistAutofill() && document.querySelector('.app.history')) filterHistory(); });
+window.addEventListener('rst:authenticated', () => setTimeout(() => { if(scrubHistAutofill() && document.querySelector('.app.history')) filterHistory(); }, 0));
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if(el && el.tagName === 'INPUT' && !el.hasAttribute('autocomplete')){
+    const t = (el.getAttribute('type')||'text').toLowerCase();
+    if(['text','search','tel',''].includes(t)) el.setAttribute('autocomplete','off');
+  }
+});
+
 function filterHistory(){
-  const fQuick   = (document.getElementById('hf_quick')?.value||'').trim().toLowerCase();
-  const fName    = (document.getElementById('hf_name')?.value||'').trim().toLowerCase();
+  scrubHistAutofill();
+  const fQuickRaw = (document.getElementById('hf_quick')?.value||'').trim();
+  const fQuick   = histNorm(fQuickRaw);
+  const fName    = histNorm(document.getElementById('hf_name')?.value||'');
   const fPhone   = (document.getElementById('hf_phone')?.value||'').trim();
   const fProv    = (document.getElementById('hf_province')?.value||'').trim();
   const fAmph    = (document.getElementById('hf_amphure')?.value||'').trim();
@@ -7890,15 +8013,18 @@ function filterHistory(){
     return;
   }
 
+  // ค้นหาด่วนหลายคำได้ (เว้นวรรค) — ต้องเจอครบทุกคำ เช่น "สมชาย 351" หรือ "ขอนแก่น ทั่วไป"
+  const quickTokens = fQuick ? fQuick.split(' ').filter(Boolean) : [];
   let filtered = _allHistoryRecords.filter(r=>{
     const addr = (r.custAddr||'').toLowerCase();
-    if(fQuick){
-      const haystack = [r.custName, r.custPhone, r.custAddr, r.brand, r.model, r.seg, r.progName, r.branch, r.leadSource]
-        .filter(Boolean).join(' ').toLowerCase();
-      if(!haystack.includes(fQuick)) return false;
+    if(quickTokens.length){
+      const haystack = histNorm([r.custName, r.custPhone, r.custAddr, r.brand, r.model, r.variant, r.seg, r.progName,
+        r.branch, r.leadSource, r.caseStatus||'รอดำเนินการ', r.lastNote, r.id].filter(Boolean).join(' '));
+      const ok = quickTokens.every(t => histTextHas(haystack, t) || (/\d{3,}/.test(t) && histPhoneHas(r.custPhone, t)));
+      if(!ok) return false;
     }
-    if(fName   && !(r.custName||'').toLowerCase().includes(fName)) return false;
-    if(fPhone  && !(r.custPhone||'').includes(fPhone)) return false;
+    if(fName   && !histTextHas(histNorm(r.custName), fName)) return false;
+    if(fPhone  && !histPhoneHas(r.custPhone, fPhone)) return false;
     if(fProv   && !addr.includes('จ.'+fProv)) return false;
     if(fAmph   && !addr.includes('อ.'+fAmph)) return false;
     if(fTambon && !addr.includes('ต.'+fTambon)) return false;
@@ -7924,6 +8050,8 @@ function filterHistory(){
       + (dueCount > 0 ? ` &nbsp;·&nbsp; <a href="#" onclick="document.getElementById('hf_followupDueOnly').checked=true;filterHistory();return false" style="color:#B8860B;font-weight:700">🔔 ถึงกำหนดนัด ${dueCount} เคส</a>` : '');
   }
 
+  const doneCount = document.getElementById('hf_doneCount');
+  if(doneCount) doneCount.textContent = `(${filtered.length})`;
   const toggleBtn = document.getElementById('histFilterToggleBtn');
   if(toggleBtn) toggleBtn.classList.toggle('has-filter', hasActiveFilter);
   updateHistFilterUI();
@@ -7974,6 +8102,8 @@ function toggleHistAdvanced(force){
   const willOpen = (typeof force === 'boolean') ? force : (p.style.display === 'none');
   p.style.display = willOpen ? 'flex' : 'none';
   if(b) b.classList.toggle('open', willOpen);
+  if(!willOpen && document.activeElement && p.contains(document.activeElement)) document.activeElement.blur();
+  updateHistFilterUI();
 }
 function updateHistFilterUI(){
   const v = id => (document.getElementById(id)?.value || '').trim();
@@ -7986,10 +8116,34 @@ function updateHistFilterUI(){
   if(st) st.classList.toggle('active', !!document.getElementById('hf_staleOnly')?.checked);
   const du = document.getElementById('hf_dueChip');
   if(du) du.classList.toggle('active', !!document.getElementById('hf_followupDueOnly')?.checked);
+  // แถบบอกว่ามีตัวกรองละเอียดค้างอยู่ (ตอนแผงละเอียดหุบ จะได้รู้ว่าทำไมหาไม่เจอ)
+  const strip = document.getElementById('hf_activeStrip');
+  const advOpen = document.getElementById('hf_advPanel')?.style.display !== 'none';
+  if(strip){
+    const items = histActiveAdvFilters();
+    strip.innerHTML = items.length && !advOpen
+      ? '<span class="hf2-rowlabel">กรองอยู่:</span>' + items.map(it => `<button type="button" class="hf2-af" onclick="histClearOne('${it.id}')">${escapeHtml(it.label)} ✕</button>`).join('')
+      : '';
+    strip.style.display = strip.innerHTML ? 'flex' : 'none';
+  }
+}
+function histActiveAdvFilters(){
+  const v = id => (document.getElementById(id)?.value || '').trim();
+  const labels = {hf_name:'ชื่อ', hf_phone:'เบอร์', hf_model:'รุ่น', hf_prog:'โปร', hf_province:'จ.', hf_amphure:'อ.', hf_tambon:'ต.'};
+  return Object.keys(labels).filter(id => v(id)).map(id => ({id, label: labels[id] + (labels[id].endsWith('.') ? '' : ': ') + v(id)}));
+}
+function histClearOne(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(id === 'hf_province'){ el.value = ''; if(typeof hfProvinceChange === 'function'){ hfProvinceChange(); return; } }
+  else if(id === 'hf_amphure'){ el.value = ''; if(typeof hfAmphureChange === 'function'){ hfAmphureChange(); return; } }
+  else el.value = '';
+  _histTyped.delete(el);
+  filterHistory();
 }
 
 function clearHistoryFilter(){
-  ['hf_name','hf_phone','hf_quick'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  ['hf_name','hf_phone','hf_quick'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.value=''; _histTyped.delete(el); } });
   ['hf_model','hf_prog','hf_province'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   const staleEl=document.getElementById('hf_staleOnly'); if(staleEl) staleEl.checked=false;
   const dueEl=document.getElementById('hf_followupDueOnly'); if(dueEl) dueEl.checked=false;
@@ -8145,7 +8299,17 @@ function historyCardHtml(r){
 function renderHistoryCards(records){
   const container = document.getElementById('historyListContainer');
   if(!records || records.length === 0){
-    container.innerHTML = '<div class="history-empty">ไม่พบรายการที่ค้นหา</div>';
+    const v = id => (document.getElementById(id)?.value || '').trim();
+    const act = [];
+    if(v('hf_quick')) act.push('คำค้น "' + v('hf_quick') + '"');
+    histActiveAdvFilters().forEach(it => act.push(it.label));
+    if(typeof _selectedStatuses !== 'undefined' && _selectedStatuses.size) act.push('สถานะ: ' + [..._selectedStatuses].join(', '));
+    if(document.getElementById('hf_staleOnly')?.checked) act.push('ค้างนาน');
+    if(document.getElementById('hf_followupDueOnly')?.checked) act.push('ถึงกำหนดนัด');
+    container.innerHTML = '<div class="history-empty">ไม่พบรายการที่ค้นหา'
+      + (act.length ? '<br><small>กำลังกรองด้วย: ' + act.map(escapeHtml).join(' · ') + '</small><br>'
+        + '<button type="button" class="hf2-done" style="margin-top:10px;width:auto;display:inline-flex" onclick="clearHistoryFilter()">✕ ล้างตัวกรองทั้งหมด</button>' : '')
+      + '</div>';
     return;
   }
   container.innerHTML = records.map(historyCardHtml).join('') + (!_historyLoadedFull ? `
